@@ -546,6 +546,10 @@ async function enrich(b,force){
         if(!b.genres.length&&g.categories) b.genres=mapGenres(g.categories.concat(g.categories.map(c=>c+' fiction'.repeat(/fiction/i.test(c)?1:0)))); }
     }
     if(!b.series&&(force||!b.seriesChecked)){const s=await findSeries(b);if(s){b.series=s.name;b.seriesNo=s.no}b.seriesChecked=1}
+    // a book named after its series ("Dune" in the Dune series) is book 1
+    const a1=x=>(x.author||'').split(',')[0],low=s=>String(s||'').toLowerCase();
+    if(!b.series){const sib=db.books.find(x=>x!==b&&x.series&&low(x.series)===low(b.title)&&a1(x)===a1(b));if(sib){b.series=sib.series;b.seriesNo=1}}
+    else db.books.forEach(x=>{if(x!==b&&!x.series&&low(x.title)===low(b.series)&&a1(x)===a1(b)){x.series=b.series;x.seriesNo=1}});
     b.enriched=1; save(); return true;
   }catch(e){return false}
 }
