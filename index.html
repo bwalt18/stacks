@@ -206,6 +206,7 @@ dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);borde
 dialog::backdrop{background:rgba(8,6,4,.7);backdrop-filter:blur(3px)}
 .dlg{padding:24px 26px;display:flex;flex-direction:column;max-height:88vh}
 .dlg h2{font:600 25px var(--serif);margin:0 0 14px}
+.dlg>h2,.tabs{flex:none}
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .tabs button{padding:8px 14px;color:var(--mut);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button.on{color:var(--ink);border-color:var(--acc)}
@@ -242,7 +243,8 @@ dialog::backdrop{background:rgba(8,6,4,.7);backdrop-filter:blur(3px)}
   .now{grid-template-columns:1fr}.sel{flex:1;min-width:0}
   .drawer{padding:20px 16px 40px}.dh{gap:14px}.dh .cover{width:108px}.dh h2{font-size:22px}
   dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;margin:0}.dlg{padding:18px 14px;max-height:100dvh;height:100%}
-  .tabs{overflow-x:auto}.tabs button{padding:8px 10px;white-space:nowrap}
+  .tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{padding:8px 10px;white-space:nowrap;flex:none}
+  #addBtn .lg{display:none}.brand{font-size:20px}.nav button{padding:7px 10px}
   .sr{flex-wrap:wrap}.sr .acts{flex-basis:100%;justify-content:flex-end}
   input,select,textarea{font-size:16px!important}
   .banner{font-size:17px}.two{grid-template-columns:1fr 1fr}
@@ -254,7 +256,7 @@ dialog::backdrop{background:rgba(8,6,4,.7);backdrop-filter:blur(3px)}
   <div class="brand"><i><b style="height:20px;background:#e0a458"></b><b style="height:16px;background:#c8553d"></b><b style="height:24px;background:#5fa8a0"></b></i>Stacks</div>
   <div class="nav" id="nav"><button data-v="library" class="on">Library</button><button data-v="wheel">Wheel</button></div>
   <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search your books…  ( / )" autocomplete="off"></div>
-  <button class="btn pri" id="addBtn">+ Add books</button>
+  <button class="btn pri" id="addBtn">+ Add<span class="lg"> books</span></button>
   <div class="menu" id="menu"><button class="btn" id="menuBtn" aria-label="More">⋯</button>
     <div class="pop"><button data-m="sync">Sync between devices…</button><button data-m="export">Save a backup file</button><button data-m="import">Restore from backup</button></div></div>
 </div></header>
