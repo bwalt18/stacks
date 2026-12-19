@@ -232,8 +232,9 @@ dialog::backdrop{background:rgba(8,6,4,.7);backdrop-filter:blur(3px)}
 #menuBtn[data-sync=busy]::after{background:var(--acc);animation:blink .7s infinite alternate}
 #menuBtn[data-sync=err]::after{background:var(--red)}
 @keyframes blink{to{opacity:.3}}
-@media(max-width:1180px){.wv{grid-template-columns:1fr}.res{position:static;order:2}.wv>.stage{order:1}.wv>.panel:first-child{order:3}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1180px){.wv{grid-template-columns:1fr}.res{position:static;order:2}.wv>.stage{order:1}.wv>.panel:first-child{order:3}.stats{grid-template-columns:repeat(3,1fr)}.stat:last-child{grid-column:span 2}}
 @media(max-width:700px){
+  .stat:last-child{grid-column:auto}
   .top .in{flex-wrap:wrap;gap:10px;padding:10px 14px}.brand{font-size:22px}.nav button{padding:7px 13px}
   #addBtn{margin-left:auto;padding:9px 13px}.search{order:5;max-width:none;flex-basis:100%;margin:0}
   .wrap{padding:0 14px 60px}.stats{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}.stat:first-child{grid-column:span 2}.stat{padding:12px 14px}.stat .n{font-size:28px}
@@ -374,7 +375,7 @@ const GENRES=[
  ['Classics',/classic/,'a'],
  ['Young Adult',/young adult|juvenile fiction|teen/,'a'],
  ["Children's",/children's|picture books|juvenile literature|bedtime/,'a'],
- ['Graphic Novels',/graphic novel|comics|manga|comic books/,'a'],
+ ['Graphic Novels',/graphic novel|manga|comic books|comics & graphic/,'f'],
  ['Poetry',/poetry|poems/,'a'],
  ['Humour',/humor|humour|comedy|satire|wit and/,'a'],
  ['Literary Fiction',/literary fiction|literary|domestic fiction|psychological fiction/,'f'],
@@ -398,7 +399,7 @@ const GENRES=[
 function mapGenres(subjects){
   const subs=(subjects||[]).slice(0,45).map(s=>String(s).toLowerCase());
   if(!subs.length) return [];
-  const fic=subs.some(s=>/\bfiction\b|\bnovels?\b/.test(s)&&!/non-?fiction/.test(s));
+  const fic=!subs.some(s=>/non-?fiction/.test(s))&&subs.some(s=>/\bfiction\b|\bnovels?\b/.test(s));
   const score={};
   subs.forEach((s,i)=>{const w=i<8?3:i<20?2:1;
     for(const [name,re,kind] of GENRES){ if(kind==='n'&&fic) continue; if(kind==='f'&&!fic&&name!=='Mystery & Crime'&&name!=='Thriller') continue; if(re.test(s)) score[name]=(score[name]||0)+w; }});
@@ -475,7 +476,8 @@ function cleanDesc(d){
 const coverUrl=(id,size)=>`https://covers.openlibrary.org/b/id/${id}-${size}.jpg?default=false`;
 function fromDoc(doc,status){
   const subjects=(doc.subject||[]).slice(0,45);
-  return {id:uid(),title:doc.title||'Untitled',author:(doc.author_name||[]).slice(0,2).join(', '),year:doc.first_publish_year||'',pages:doc.number_of_pages_median||0,
+  const au=doc.author_name||[];
+  return {id:uid(),title:doc.title||'Untitled',author:au.slice(0,au.length===2?2:1).join(', '),year:doc.first_publish_year||'',pages:doc.number_of_pages_median||0,
     coverId:doc.cover_i||0,cover:doc.cover_i?coverUrl(doc.cover_i,'M'):'',subjects,genres:mapGenres(subjects),olKey:doc.key||'',isbn:(doc.isbn||[])[0]||'',
     desc:'',status:'unread',pct:0,rating:0,notes:'',added:Date.now(),started:'',finished:'',_s:status};
 }
@@ -550,8 +552,8 @@ function renderStats(){
 
 /* ---------- rendering: library ---------- */
 function coverHTML(b,big){
-  const src=big&&b.coverId?coverUrl(b.coverId,'L'):b.cover;
-  return `<div class="cover"><div class="fb" style="--h:${hue(b.title)}"><span>${esc(b.title)}</span><small>${esc(b.author||'')}</small></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:''}`;
+  const img=s=>s?`<img src="${esc(s)}" alt="" loading="lazy" onerror="this.remove()">`:'';
+  return `<div class="cover"><div class="fb" style="--h:${hue(b.title)}"><span>${esc(b.title)}</span><small>${esc(b.author||'')}</small></div>${img(b.cover)}${big&&b.coverId?img(coverUrl(b.coverId,'L')):''}`;
 }
 function cardHTML(b){
   let extra='';
@@ -706,6 +708,7 @@ function spin(){
 }
 function landed(item,genreStage){
   $('#spinBtn').disabled=false;
+  if(innerWidth<1180)setTimeout(()=>$('#wRes').scrollIntoView({behavior:'smooth',block:'center'}),350);
   if(genreStage){W.picked=item.genre;
     $('#wRes').innerHTML=`<div class="win gwin"><div class="k">The genre is</div><div class="big">${esc(item.genre)}</div><div style="color:var(--mut)">${item.n} book${item.n>1?'s':''} to choose from</div><div class="dact"><button class="btn pri" data-w="spin">Spin for the book</button><button class="btn" data-w="reset">Different genre</button></div></div>`;
     setTimeout(()=>{if(W.picked===item.genre&&!W.spinning){W.stage='book';W.rot=0;buildWheel()}},900);renderWheelUI();return}
