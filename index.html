@@ -515,9 +515,12 @@ async function googleInfo(b){
 async function findSeries(b){
   const id=(b.olKey||'').split('/').pop();
   if(/^OL\d+W$/.test(id)){try{
-    const q=`SELECT ?sl ?ord WHERE{?b wdt:P648 "${id}";p:P179 ?st. ?st ps:P179 ?s. ?s rdfs:label ?sl. FILTER(LANG(?sl)="en") OPTIONAL{?st pq:P1545 ?ord}}LIMIT 5`;
-    const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q));
-    if(r.ok){const rows=(await r.json()).results.bindings;if(rows.length){const row=rows.find(x=>x.ord)||rows[0];return {name:row.sl.value.replace(/^./,c=>c.toUpperCase()),no:row.ord?parseFloat(row.ord.value)||'':''}}}
+    const wd=async p=>(await fetch('https://www.wikidata.org/w/api.php?format=json&origin=*&'+p,{signal:AbortSignal.timeout(7000)})).json();
+    const hit=(await wd('action=query&list=search&srlimit=1&srsearch='+encodeURIComponent('haswbstatement:P648='+id))).query.search[0];
+    if(hit){const ent=(await wd('action=wbgetentities&props=claims&ids='+hit.title)).entities[hit.title],cl=((ent.claims||{}).P179||[])[0];
+      if(cl&&cl.mainsnak.datavalue){const sid=cl.mainsnak.datavalue.value.id,ord=cl.qualifiers&&cl.qualifiers.P1545&&cl.qualifiers.P1545[0].datavalue;
+        const lab=(await wd('action=wbgetentities&props=labels&languages=en&ids='+sid)).entities[sid].labels.en;
+        if(lab)return {name:lab.value.replace(/^./,c=>c.toUpperCase()),no:ord?parseFloat(ord.value)||'':''}}}
   }catch(e){}}
   const tag=(b.subjects||[]).find(s=>/^series:/i.test(s));
   if(tag)return {name:tag.slice(7).replace(/_/g,' ').trim(),no:''};
